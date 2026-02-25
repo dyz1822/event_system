@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLB Event System</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',system-ui;
+    background:linear-gradient(160deg,#020617,#0f172a);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#020617;
+}
+.card{
+    background:white;
+    border-radius:28px;
+    padding:36px;
+    width:100%;
+    max-width:900px;
+}
+.header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:32px;
+}
+.header img{width:70px;}
+.header h1{margin:0;font-size:26px;}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+}
+.item{
+    background:#f1f5f9;
+    border-radius:22px;
+    padding:28px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:.2s;
+}
+.item:hover{
+    transform:translateY(-4px);
+    background:#e2e8f0;
+}
+.item span{
+    font-size:36px;
+    display:block;
+    margin-bottom:10px;
+}
+.item h3{
+    margin:0;
+    font-size:18px;
+}
+.footer{
+    text-align:center;
+    margin-top:24px;
+    font-size:13px;
+    color:#64748b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="header">
+        <img src="/static/logo.png">
+        <h1>JLB Event System</h1>
+    </div>
+
+    <div class="grid">
+        <div class="item" onclick="go('/registrasi')">
+            <span>📝</span>
+            <h3>Form Registrasi</h3>
+        </div>
+
+        <div class="item" onclick="go('/qr')">
+            <span>🔲</span>
+            <h3>QR Registrasi</h3>
+        </div>
+
+        <div class="item" onclick="go('/panitia')">
+            <span>🎁</span>
+            <h3>Doorprize</h3>
+        </div>
+
+        <div class="item" onclick="go('/dashboard')">
+            <span>📊</span>
+            <h3>Dashboard Monitoring</h3>
+        </div>
+
+        <div class="item" onclick="go('/export_excel')">
+            <span>📥</span>
+            <h3>Export Excel</h3>
+        </div>
+    </div>
+
+    <div class="footer">
+        16th Operational JORR-W1 – PT Jakarta Lingkar Baratsatu
+    </div>
+</div>
+
+<script>
+function go(path){
+    window.open(path, "_blank");
+}
+</script>
+
+</body>
+</html>

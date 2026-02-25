@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrasi Berhasil</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+body {
+    margin:0;
+    font-family:'Segoe UI',system-ui;
+    background:
+      radial-gradient(circle at top, #1e293b, #020617 70%);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:16px;
+}
+
+/* CARD */
+.card {
+    width:100%;
+    max-width:420px;
+    background:rgba(255,255,255,0.98);
+    color:#020617;
+    border-radius:36px;
+    padding:36px 28px;
+    text-align:center;
+    box-shadow:
+      0 30px 70px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+/* LOGO */
+.card img {
+    width:80px;
+    margin-bottom:12px;
+}
+
+/* TITLE */
+h2 {
+    margin:8px 0 6px;
+    font-size:22px;
+    font-weight:900;
+}
+p {
+    margin:0;
+    font-size:14px;
+    color:#475569;
+}
+
+/* REG NUMBER */
+.reg {
+    font-size:48px;
+    font-weight:900;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:white;
+    padding:22px;
+    border-radius:24px;
+    letter-spacing:6px;
+    margin:26px 0;
+    box-shadow:0 18px 40px rgba(37,99,235,.45);
+}
+
+/* BUTTON */
+button {
+    width:100%;
+    padding:16px;
+    border-radius:20px;
+    font-weight:900;
+    margin-top:12px;
+    border:none;
+    cursor:pointer;
+    transition:.2s;
+}
+.save {
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    color:white;
+    box-shadow:0 14px 30px rgba(22,163,74,.45);
+}
+.save:hover {
+    transform:translateY(-2px);
+}
+.link {
+    background:transparent;
+    color:#2563eb;
+    font-weight:700;
+}
+</style>
+</head>
+
+<body>
+<div class="card" id="ticket">
+    <img src="/static/logo.png">
+    <h2>🎉 REGISTRASI BERHASIL</h2>
+    <p>16th Operational JORR-W1<br>PT Jakarta Lingkar Baratsatu</p>
+
+    <div class="reg">{{ reg_number }}</div>
+    <p>Simpan nomor ini untuk Doorprize</p>
+
+    <button class="save" onclick="saveTicket()">📥 SIMPAN TIKET (JPG)</button>
+    <button class="link" onclick="location.href='/registrasi'">➕ Daftar Lagi</button>
+</div>
+
+<script>
+function saveTicket(){
+ html2canvas(document.getElementById("ticket")).then(function(canvas){
+   var a=document.createElement("a");
+   a.href=canvas.toDataURL("image/jpeg",1.0);
+   a.download="tiket_registrasi.jpg";
+   a.click();
+ });
+}
+</script>
+</body>
+</html>

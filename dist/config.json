@@ -1,0 +1,7 @@
+{
+  "db_host": "localhost",
+  "db_user": "root",
+  "db_password": "root",
+  "db_name": "event_db",
+  "public_base_url": "http://172.16.1.13:8080"
+}

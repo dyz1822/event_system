@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doorprize</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',system-ui;
+    background:
+      radial-gradient(circle at top, #1e293b, #020617 70%);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* INPUT CARD */
+.card{
+    background:rgba(255,255,255,0.95);
+    color:#020617;
+    border-radius:40px;
+    padding:48px 36px;
+    text-align:center;
+    width:280px;
+    box-shadow:
+      0 25px 60px rgba(0,0,0,.35),
+      inset 0 1px 0 rgba(255,255,255,.6);
+}
+
+/* LOGO */
+.card img{
+    margin-bottom:10px;
+}
+
+/* EVENT TEXT */
+.event-title{
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:.5px;
+    margin-top:4px;
+}
+.event-sub{
+    font-size:12px;
+    color:#475569;
+    margin-bottom:24px;
+}
+
+/* INPUT */
+input{
+    width:180px;
+    padding:14px;
+    font-size:22px;
+    text-align:center;
+    border-radius:18px;
+    border:2px solid #cbd5e1;
+    outline:none;
+    transition:.2s;
+}
+input:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.15);
+}
+
+/* BUTTON */
+.check{
+    margin-top:14px;
+    padding:12px 20px;
+    font-size:14px;
+    font-weight:700;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:white;
+    border:none;
+    border-radius:18px;
+    cursor:pointer;
+    box-shadow:0 10px 25px rgba(37,99,235,.4);
+    transition:.2s;
+}
+.check:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 30px rgba(37,99,235,.55);
+}
+
+/* FULLSCREEN OVERLAY */
+.overlay{
+    position:fixed;
+    inset:0;
+    background:white;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:100;
+    overflow:hidden;
+}
+
+/* TEXT */
+.reg{
+    font-size:34px;
+    letter-spacing:6px;
+    color:#64748b;
+    margin-bottom:20px;
+}
+
+.name{
+    font-size:72px;
+    font-weight:900;
+    color:#020617;
+    opacity:0;
+    transform:scale(.4);
+}
+.division{
+    font-size:32px;
+    font-weight:600;
+    color:#334155;
+    margin-top:16px;
+    opacity:0;
+    transform:translateY(20px);
+}
+
+/* SHOW */
+.show-name{
+    opacity:1;
+    transform:scale(1);
+    transition:all .6s ease-out;
+}
+.show-division{
+    opacity:1;
+    transform:translateY(0);
+    transition:all .6s ease-out;
+}
+
+/* BUTTON */
+.win{
+    margin-top:40px;
+    padding:14px 28px;
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    color:white;
+    border:none;
+    border-radius:22px;
+    font-size:14px;
+    font-weight:900;
+    cursor:pointer;
+    box-shadow:0 12px 30px rgba(22,163,74,.45);
+    z-index:20;
+}
+
+/* CONFETTI */
+.confetti{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    z-index:10;
+}
+.confetti span{
+    position:absolute;
+    width:12px;
+    height:18px;
+    animation:fall linear infinite;
+}
+@keyframes fall{
+    from{transform:translateY(-100px) rotate(0deg);}
+    to{transform:translateY(110vh) rotate(360deg);}
+}
+
+/* TOAST */
+.toast{
+    position:fixed;
+    top:24px;
+    right:24px;
+    background:#020617;
+    color:white;
+    padding:14px 18px;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:600;
+    box-shadow:0 12px 30px rgba(0,0,0,.35);
+    opacity:0;
+    transform:translateY(-20px);
+    transition:all .35s ease;
+    z-index:9999;
+}
+.toast.show{
+    opacity:1;
+    transform:translateY(0);
+}
+.toast.error{ background:#dc2626; }
+.toast.success{ background:#16a34a; }
+</style>
+</head>
+
+<body>
+
+<div class="card" id="inputScreen">
+    <img src="/static/logo.png" width="80">
+    <div class="event-title">16th Operasional JORR-W1</div>
+    <div class="event-sub">PT Jakarta Lingkar Baratsatu</div>
+
+    <input id="nomor" placeholder="Nomor"><br>
+    <button class="check" onclick="cek()">Cek Peserta</button>
+</div>
+
+<div class="overlay" id="overlay">
+    <div class="confetti" id="confetti"></div>
+    <div class="reg" id="reg"></div>
+    <div class="name" id="nama"></div>
+    <div class="division" id="divisi"></div>
+    <button class="win" onclick="menangkan()">🎉 Tetapkan Pemenang</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<audio id="winSound" loop>
+    <source src="/static/win.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let currentId=null;
+let toastTimer=null;
+
+function showToast(msg,type="error"){
+    const t=document.getElementById("toast");
+    t.className="toast "+type;
+    t.innerText=msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.remove("show"),3000);
+}
+
+function cek(){
+    fetch("/api/doorprize/check",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ id: nomor.value })
+    })
+    .then(r=>r.json())
+    .then(res=>{
+        if(res.status!=="ok"){
+            showToast(res.msg || "Peserta tidak valid","error");
+            return;
+        }
+
+        currentId=nomor.value;
+        document.documentElement.requestFullscreen();
+        overlay.style.display="flex";
+
+        reg.innerText="NO. "+nomor.value;
+        nama.innerText=res.data.name;
+        divisi.innerText=res.data.division;
+
+        nama.className="name";
+        divisi.className="division";
+
+        requestAnimationFrame(()=>{
+            nama.classList.add("show-name");
+            divisi.classList.add("show-division");
+        });
+    })
+    .catch(()=>showToast("Koneksi server gagal","error"));
+}
+
+function menangkan(){
+    fetch("/api/doorprize/win",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ id: currentId })
+    }).then(()=>{
+        startConfetti();
+        winSound.play();
+        showToast("Pemenang ditetapkan","success");
+    });
+}
+
+function startConfetti(){
+    confetti.innerHTML="";
+    const colors=["#22c55e","#2563eb","#eab308","#ef4444","#a855f7"];
+    for(let i=0;i<300;i++){
+        const s=document.createElement("span");
+        s.style.left=Math.random()*100+"vw";
+        s.style.animationDuration=(2+Math.random()*3)+"s";
+        s.style.background=colors[Math.floor(Math.random()*colors.length)];
+        confetti.appendChild(s);
+    }
+}
+
+document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+        document.exitFullscreen();
+        overlay.style.display="none";
+        confetti.innerHTML="";
+        winSound.pause();
+        winSound.currentTime=0;
+        nomor.value="";
+    }
+});
+</script>
+
+</body>
+</html>

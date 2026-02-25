@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Monitoring</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+<style>
+body {
+  background: linear-gradient(135deg, #020617, #020617);
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 40px auto;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+
+.total {
+  font-size: 48px;
+  color: #22c55e;
+  text-align: center;
+}
+
+.flex {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.chart-box {
+  flex: 1;
+  min-width: 350px;
+}
+
+canvas {
+  max-height: 280px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+th {
+  color: #60a5fa;
+}
+
+.btn {
+  background: #22c55e;
+  color: #000;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- TOTAL -->
+  <div class="card">
+    <h2>Total Peserta</h2>
+    <div class="total" id="total">0</div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="card flex">
+    <div class="chart-box">
+      <h3 style="text-align:center">Peserta per Divisi</h3>
+      <canvas id="chartDivisi"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <h3 style="text-align:center">Peserta per Shift</h3>
+      <canvas id="chartShift"></canvas>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <h2>Peserta per Divisi</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Divisi</th>
+          <th>Jumlah</th>
+          <th>Export</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+let chartDivisi;
+let chartShift;
+
+function generateColors(count) {
+  const colors = [];
+  for (let i = 0; i < count; i++) {
+    const hue = Math.floor((360 / count) * i);
+    colors.push(`hsl(${hue}, 70%, 55%)`);
+  }
+  return colors;
+}
+
+function loadDashboard() {
+  fetch("/api/dashboard")
+    .then(r => r.json())
+    .then(d => {
+
+      document.getElementById("total").innerText = d.total;
+
+      // TABLE
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = "";
+
+      const divLabels = [];
+      const divValues = [];
+
+      d.per_divisi.forEach(row => {
+        divLabels.push(row.division);
+        divValues.push(row.total);
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${row.division}</td>
+            <td>${row.total}</td>
+            <td>
+              <a class="btn" href="/export_pdf/${encodeURIComponent(row.division)}">
+                Download
+              </a>
+            </td>
+          </tr>
+        `;
+      });
+
+      // BAR CHART (DIVISI)
+      if (chartDivisi) chartDivisi.destroy();
+      chartDivisi = new Chart(document.getElementById("chartDivisi"), {
+        type: "bar",
+        data: {
+          labels: divLabels,
+          datasets: [{
+            data: divValues,
+            backgroundColor: generateColors(divLabels.length),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              color: "#fff",
+              anchor: "end",
+              align: "top",
+              font: { weight: "bold" }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+
+      // DONUT SHIFT
+      const shiftLabels = d.per_shift.map(s => s.shift);
+      const shiftValues = d.per_shift.map(s => s.total);
+
+      if (chartShift) chartShift.destroy();
+      chartShift = new Chart(document.getElementById("chartShift"), {
+        type: "doughnut",
+        data: {
+          labels: shiftLabels,
+          datasets: [{
+            data: shiftValues,
+            backgroundColor: generateColors(shiftLabels.length)
+          }]
+        },
+        options: {
+          plugins: {
+            datalabels: {
+              color: "#fff",
+              formatter: (v, ctx) => ctx.chart.data.labels[ctx.dataIndex]
+            }
+          }
+        }
+      });
+
+    });
+}
+
+loadDashboard();
+setInterval(loadDashboard, 5000);
+</script>
+
+</body>
+</html>
